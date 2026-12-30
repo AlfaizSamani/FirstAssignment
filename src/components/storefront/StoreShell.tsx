@@ -4,12 +4,16 @@ import { useState } from "react";
 
 import { useAuth } from "@/hooks/use-auth";
 import { useCart } from "@/hooks/use-cart";
+import { useHydrated } from "@/hooks/use-hydrated";
 
 export function StoreHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
   const { user, isAdmin, signOut } = useAuth();
   const cart = useCart();
-  const count = cart.data?.item_count ?? 0;
+  const hydrated = useHydrated();
+  const count = hydrated ? (cart.data?.item_count ?? 0) : 0;
+  const visibleUser = hydrated ? user : null;
+  const visibleIsAdmin = hydrated ? isAdmin : false;
   const bagLabel =
     count === 0
       ? "Shopping bag, empty"
@@ -43,14 +47,14 @@ export function StoreHeader() {
           <Link to="/" hash="new-arrivals">
             New arrivals
           </Link>
-          {isAdmin && <Link to="/admin">Manage products</Link>}
+          {visibleIsAdmin && <Link to="/admin">Manage products</Link>}
         </nav>
 
         <div className="header-actions">
           <Link className="header-icon" to="/shop" aria-label="Search products">
             <Search size={18} strokeWidth={1.6} aria-hidden="true" />
           </Link>
-          {user ? (
+          {visibleUser ? (
             <>
               <Link className="header-account" to="/account/orders">
                 Orders <ArrowUpRight size={14} aria-hidden="true" />
@@ -99,12 +103,12 @@ export function StoreHeader() {
             <Link to="/" hash="new-arrivals" onClick={close}>
               New arrivals
             </Link>
-            {isAdmin && (
+            {visibleIsAdmin && (
               <Link to="/admin" onClick={close}>
                 Manage products
               </Link>
             )}
-            {user ? (
+            {visibleUser ? (
               <>
                 <Link to="/account/orders" onClick={close}>
                   Order history
